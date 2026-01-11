@@ -6,6 +6,27 @@ import { Toaster } from 'react-hot-toast';
 import App from './App';
 import './index.css';
 
+// Initialize theme from localStorage before React renders
+function initializeTheme() {
+  const savedTheme = localStorage.getItem('hdm-theme') || 'dark';
+  const root = document.documentElement;
+  
+  let effectiveTheme = savedTheme;
+  if (savedTheme === 'system') {
+    effectiveTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  
+  if (effectiveTheme === 'dark') {
+    root.classList.add('dark');
+    root.classList.remove('light');
+  } else {
+    root.classList.remove('dark');
+    root.classList.add('light');
+  }
+}
+
+initializeTheme();
+
 // Polyfill electronAPI for web mode
 if (!window.electronAPI) {
   window.electronAPI = {
@@ -38,20 +59,20 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
           position="bottom-right"
           toastOptions={{
             style: {
-              background: '#1a1a24',
-              color: '#f8fafc',
-              border: '1px solid #2d2d3d',
+              background: 'var(--color-bg-tertiary)',
+              color: 'var(--color-text-primary)',
+              border: '1px solid var(--color-border)',
             },
             success: {
               iconTheme: {
-                primary: '#4ade80',
-                secondary: '#0a0a0f',
+                primary: 'var(--color-accent-green)',
+                secondary: 'var(--color-bg-primary)',
               },
             },
             error: {
               iconTheme: {
                 primary: '#f87171',
-                secondary: '#0a0a0f',
+                secondary: 'var(--color-bg-primary)',
               },
             },
           }}

@@ -3,19 +3,45 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' http://localhost:*">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' http://localhost:*">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <title>HBase Desktop Manager</title>
+    <script>
+      // Initialize theme before anything renders to prevent flash
+      (function() {
+        var theme = localStorage.getItem('hdm-theme') || 'dark';
+        var effectiveTheme = theme;
+        if (theme === 'system') {
+          effectiveTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.classList.remove('dark', 'light');
+        document.documentElement.classList.add(effectiveTheme);
+      })();
+    </script>
     <style>
+      /* Theme variables - default to dark */
+      :root {
+        --init-bg: #0a0a0f;
+        --init-text: #f8fafc;
+        --init-scrollbar-track: #12121a;
+        --init-scrollbar-thumb: #3d3d4d;
+      }
+      html.light {
+        --init-bg: #ffffff;
+        --init-text: #0f172a;
+        --init-scrollbar-track: #f1f5f9;
+        --init-scrollbar-thumb: #cbd5e1;
+      }
+      
       /* Initial loading styles */
       html, body, #root {
         height: 100%;
         margin: 0;
         padding: 0;
-        background-color: #0a0a0f;
-        color: #f8fafc;
+        background-color: var(--init-bg);
+        color: var(--init-text);
         font-family: 'Inter', system-ui, sans-serif;
       }
       
@@ -35,16 +61,16 @@
       }
       
       ::-webkit-scrollbar-track {
-        background: #12121a;
+        background: var(--init-scrollbar-track);
       }
       
       ::-webkit-scrollbar-thumb {
-        background: #3d3d4d;
+        background: var(--init-scrollbar-thumb);
         border-radius: 4px;
       }
       
       ::-webkit-scrollbar-thumb:hover {
-        background: #4d4d5d;
+        opacity: 0.8;
       }
     </style>
   </head>

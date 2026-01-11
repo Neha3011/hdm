@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import {
   Settings,
@@ -17,10 +17,69 @@ import { KeyboardShortcutsHelp } from '../hooks/useKeyboardShortcuts';
 
 type Theme = 'dark' | 'light' | 'system';
 
+// Get the effective theme based on selection
+function getEffectiveTheme(theme: Theme): 'dark' | 'light' {
+  if (theme === 'system') {
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  return theme;
+}
+
+// Apply theme to document
+function applyTheme(theme: Theme) {
+  const effectiveTheme = getEffectiveTheme(theme);
+  const root = document.documentElement;
+  
+  console.log('Applying theme:', theme, '→ effective:', effectiveTheme);
+  
+  root.classList.remove('dark', 'light');
+  root.classList.add(effectiveTheme);
+  
+  // Save to localStorage
+  localStorage.setItem('hdm-theme', theme);
+  
+  console.log('Current HTML classes:', root.className);
+}
+
 export default function SettingsPage() {
-  const [theme, setTheme] = useState<Theme>('dark');
-  const [monoFont, setMonoFont] = useState('JetBrains Mono');
+  const [theme, setThemeState] = useState<Theme>(() => {
+    // Load saved theme from localStorage
+    const saved = localStorage.getItem('hdm-theme') as Theme | null;
+    return saved || 'dark';
+  });
+  const [monoFont, setMonoFont] = useState(() => {
+    return localStorage.getItem('hdm-mono-font') || 'JetBrains Mono';
+  });
   const [appVersion, setAppVersion] = useState('0.1.0');
+
+  // Apply theme on mount and when changed
+  const setTheme = useCallback((newTheme: Theme) => {
+    setThemeState(newTheme);
+    applyTheme(newTheme);
+  }, []);
+
+  // Apply theme on initial load
+  useEffect(() => {
+    applyTheme(theme);
+  }, []);
+
+  // Listen for system theme changes when "system" is selected
+  useEffect(() => {
+    if (theme !== 'system') return;
+    
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    const handler = () => applyTheme('system');
+    
+    mediaQuery.addEventListener('change', handler);
+    return () => mediaQuery.removeEventListener('change', handler);
+  }, [theme]);
+
+  // Save mono font preference
+  const handleMonoFontChange = (font: string) => {
+    setMonoFont(font);
+    localStorage.setItem('hdm-mono-font', font);
+    document.documentElement.style.setProperty('--font-mono', font);
+  };
 
   useEffect(() => {
     window.electronAPI?.getVersion().then(setAppVersion);
@@ -40,6 +99,17 @@ export default function SettingsPage() {
       <div>
         <h1 className="text-2xl font-bold mb-1">Settings</h1>
         <p className="text-text-secondary">Configure your preferences</p>
+        {/* Debug: show current theme */}
+        <div className="text-xs mt-2 space-y-1">
+          <p className="text-accent-amber">
+            Debug: Selected = "{theme}" | HTML class = "{typeof document !== 'undefined' ? document.documentElement.className : 'N/A'}"
+          </p>
+          <div className="flex gap-2">
+            <span className="px-2 py-1 rounded" style={{ backgroundColor: 'var(--color-bg-primary)', color: 'var(--color-text-primary)', border: '1px solid var(--color-border)' }}>
+              CSS Var Test
+            </span>
+          </div>
+        </div>
       </div>
 
       {/* Appearance */}
@@ -93,7 +163,7 @@ export default function SettingsPage() {
               {monoFonts.map((font) => (
                 <button
                   key={font}
-                  onClick={() => setMonoFont(font)}
+                  onClick={() => handleMonoFontChange(font)}
                   className={clsx(
                     'p-3 rounded-lg border text-left transition-all flex items-center justify-between',
                     monoFont === font

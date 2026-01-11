@@ -8,29 +8,29 @@ export default {
   theme: {
     extend: {
       colors: {
-        // HBase-inspired dark theme
+        // Theme colors using CSS variables
         bg: {
-          primary: '#0a0a0f',
-          secondary: '#12121a',
-          tertiary: '#1a1a24',
-          elevated: '#22222e',
+          primary: 'var(--color-bg-primary)',
+          secondary: 'var(--color-bg-secondary)',
+          tertiary: 'var(--color-bg-tertiary)',
+          elevated: 'var(--color-bg-elevated)',
         },
         accent: {
-          green: '#4ade80',
-          'green-dim': '#22c55e',
-          cyan: '#22d3ee',
-          'cyan-dim': '#06b6d4',
-          purple: '#a78bfa',
-          amber: '#fbbf24',
+          green: 'var(--color-accent-green)',
+          'green-dim': 'var(--color-accent-green-dim)',
+          cyan: 'var(--color-accent-cyan)',
+          'cyan-dim': 'var(--color-accent-cyan-dim)',
+          purple: 'var(--color-accent-purple)',
+          amber: 'var(--color-accent-amber)',
         },
         text: {
-          primary: '#f8fafc',
-          secondary: '#94a3b8',
-          muted: '#64748b',
+          primary: 'var(--color-text-primary)',
+          secondary: 'var(--color-text-secondary)',
+          muted: 'var(--color-text-muted)',
         },
         border: {
-          DEFAULT: '#2d2d3d',
-          light: '#3d3d4d',
+          DEFAULT: 'var(--color-border)',
+          light: 'var(--color-border-light)',
         },
         status: {
           success: '#4ade80',
