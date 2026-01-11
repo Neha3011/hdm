@@ -1,0 +1,179 @@
+# HBase Shell Commands for Manual Testing
+# ========================================
+# 
+# If you want to create tables directly in HBase shell instead of using the API,
+# here are the equivalent commands:
+
+# Connect to HBase shell
+# $ hbase shell
+
+# ============================================
+# Create Namespaces
+# ============================================
+
+create_namespace 'analytics'
+create_namespace 'logs'
+create_namespace 'iot'
+
+# List namespaces
+list_namespace
+
+# ============================================
+# Create Tables
+# ============================================
+
+# Users table
+create 'users', \
+  {NAME => 'info', VERSIONS => 3}, \
+  {NAME => 'contact', VERSIONS => 1}, \
+  {NAME => 'preferences', VERSIONS => 1}, \
+  {NAME => 'stats', VERSIONS => 10}
+
+# Products table
+create 'products', \
+  {NAME => 'details', VERSIONS => 5}, \
+  {NAME => 'inventory', VERSIONS => 100}, \
+  {NAME => 'pricing', VERSIONS => 50}, \
+  {NAME => 'media', VERSIONS => 1}
+
+# Orders table
+create 'orders', \
+  {NAME => 'info', VERSIONS => 1}, \
+  {NAME => 'customer', VERSIONS => 1}, \
+  {NAME => 'shipping', VERSIONS => 5}, \
+  {NAME => 'payment', VERSIONS => 1}
+
+# Sessions table
+create 'sessions', \
+  {NAME => 'session', VERSIONS => 1}, \
+  {NAME => 'activity', VERSIONS => 100}
+
+# Analytics events table
+create 'analytics:events', \
+  {NAME => 'event', VERSIONS => 1}, \
+  {NAME => 'user', VERSIONS => 1}, \
+  {NAME => 'device', VERSIONS => 1}, \
+  {NAME => 'geo', VERSIONS => 1}
+
+# Analytics metrics table
+create 'analytics:metrics', \
+  {NAME => 'hourly', VERSIONS => 24}, \
+  {NAME => 'daily', VERSIONS => 365}
+
+# Logs table
+create 'logs:logs', \
+  {NAME => 'log', VERSIONS => 1}, \
+  {NAME => 'context', VERSIONS => 1}
+
+# IoT sensors table
+create 'iot:sensors', \
+  {NAME => 'reading', VERSIONS => 1000}, \
+  {NAME => 'device', VERSIONS => 1}, \
+  {NAME => 'alert', VERSIONS => 10}
+
+# ============================================
+# Insert Sample Data
+# ============================================
+
+# Insert a user
+put 'users', 'user_000001', 'info:first_name', 'John'
+put 'users', 'user_000001', 'info:last_name', 'Doe'
+put 'users', 'user_000001', 'info:age', '32'
+put 'users', 'user_000001', 'contact:email', 'john.doe@example.com'
+put 'users', 'user_000001', 'contact:city', 'New York'
+
+# Insert a product
+put 'products', 'SKU-000001', 'details:name', 'Laptop Pro 15'
+put 'products', 'SKU-000001', 'details:category', 'Electronics'
+put 'products', 'SKU-000001', 'pricing:base_price', '1299.99'
+put 'products', 'SKU-000001', 'inventory:quantity', '50'
+
+# Insert an order
+put 'orders', 'ORD-20241115-000001', 'info:status', 'shipped'
+put 'orders', 'ORD-20241115-000001', 'info:total', '149.99'
+put 'orders', 'ORD-20241115-000001', 'customer:user_id', 'user_000001'
+
+# ============================================
+# Query Data
+# ============================================
+
+# Get a specific row
+get 'users', 'user_000001'
+
+# Scan with limit
+scan 'users', {LIMIT => 10}
+
+# Scan with prefix filter
+scan 'users', {FILTER => "PrefixFilter('user_0001')"}
+
+# Scan with column filter
+scan 'users', {COLUMNS => ['info:first_name', 'info:last_name']}
+
+# Count rows
+count 'users'
+
+# ============================================
+# Table Operations
+# ============================================
+
+# Describe table
+describe 'users'
+
+# Disable table (required before dropping)
+disable 'users'
+
+# Enable table
+enable 'users'
+
+# Drop table
+drop 'users'
+
+# Truncate table (clears all data)
+truncate 'users'
+
+# ============================================
+# Compaction & Maintenance
+# ============================================
+
+# Major compaction
+major_compact 'users'
+
+# Minor compaction
+compact 'users'
+
+# Flush memstore to disk
+flush 'users'
+
+# ============================================
+# Snapshots
+# ============================================
+
+# Create snapshot
+snapshot 'users', 'users_backup_20241115'
+
+# List snapshots
+list_snapshots
+
+# Restore snapshot
+disable 'users'
+restore_snapshot 'users_backup_20241115'
+enable 'users'
+
+# Clone snapshot to new table
+clone_snapshot 'users_backup_20241115', 'users_copy'
+
+# Delete snapshot
+delete_snapshot 'users_backup_20241115'
+
+# ============================================
+# Cluster Info
+# ============================================
+
+# Show cluster status
+status
+
+# Show HBase version
+version
+
+# List all tables
+list
