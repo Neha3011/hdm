@@ -1,19 +1,35 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { resolve } from 'path';
+import { existsSync } from 'fs';
+import { createRequire } from 'module';
 
-// Check if running in web-only mode
-const isWebMode = process.argv.includes('dev:web') || process.env.WEB_MODE === 'true';
+const require = createRequire(import.meta.url);
+
+// Check if running in web-only mode - check npm_lifecycle_event for the actual script name
+const scriptName = process.env.npm_lifecycle_event || '';
+const isWebMode = scriptName === 'dev:web' || process.env.WEB_MODE === 'true';
+
+// Check if Electron binary exists
+function isElectronInstalled(): boolean {
+  try {
+    const electronPath = require.resolve('electron');
+    const electronDir = resolve(electronPath, '..');
+    // Check for the actual binary
+    const distPath = resolve(electronDir, 'dist');
+    return existsSync(distPath);
+  } catch {
+    return false;
+  }
+}
 
 export default defineConfig(async () => {
   const plugins = [react()];
+  const electronAvailable = isElectronInstalled();
 
   // Only load electron plugins when not in web mode and electron is available
-  if (!isWebMode) {
+  if (!isWebMode && electronAvailable) {
     try {
-      // Try to require electron to see if it's properly installed
-      require.resolve('electron');
-      
       const electron = (await import('vite-plugin-electron')).default;
       const renderer = (await import('vite-plugin-electron-renderer')).default;
       
@@ -37,7 +53,13 @@ export default defineConfig(async () => {
             },
             vite: {
               build: {
-                outDir: 'dist-electron'
+                outDir: 'dist-electron',
+                rollupOptions: {
+                  external: ['electron'],
+                  output: {
+                    format: 'cjs'
+                  }
+                }
               }
             }
           }
@@ -46,9 +68,11 @@ export default defineConfig(async () => {
       );
       console.log('✅ Running in Electron mode');
     } catch (e) {
-      console.warn('⚠️  Electron not available, running in web mode');
-      console.warn('   To fix Electron, run: npm install electron@28 --save-dev --force');
+      console.warn('⚠️  Failed to load Electron plugins:', e);
     }
+  } else if (!isWebMode && !electronAvailable) {
+    console.warn('⚠️  Electron not available, running in web mode');
+    console.warn('   To fix Electron, run: pnpm install in the desktop directory');
   } else {
     console.log('🌐 Running in web mode');
   }
